@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>KZ Sites</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #1b1f24; --muted: #5d6673; --line: #dde1e6;
+    --accent: #2457d6; --accent-text: #fff; --ok: #1a7f37; --danger: #b42318; --chip: #eef1f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --card: #1a1e24; --text: #e6e9ed; --muted: #9aa4b1; --line: #2c323a;
+      --accent: #6f9bff; --accent-text: #0b0e12; --ok: #4ac26b; --danger: #ff7b72; --chip: #242a32;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 4px 0 12px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  a { color: var(--accent); word-break: break-all; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    border-radius: 6px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button.danger { color: var(--danger); }
+  button.copied { color: var(--ok); border-color: var(--ok); }
+  input, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 8px; min-width: 0; }
+  .field { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .field label { width: 80px; flex: none; color: var(--muted); }
+  .field input { flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .toolbar input { flex: 1; min-width: 180px; }
+  .group-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+  .chip { background: var(--chip); border-radius: 999px; padding: 1px 8px; font-size: 12px; color: var(--muted); }
+  .brand { border-top: 1px solid var(--line); padding: 10px 0; }
+  .brand-main { display: grid; grid-template-columns: 170px 1fr auto; gap: 8px; align-items: start; }
+  .brand-name { font-weight: 600; }
+  .links { display: flex; flex-direction: column; gap: 2px; }
+  .login { margin-top: 8px; padding: 10px; border-radius: 8px; background: var(--bg); }
+  .login .field label { width: 70px; }
+  .cred-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .hidden { display: none !important; }
+  @media (max-width: 640px) {
+    .brand-main { grid-template-columns: 1fr; }
+    .field { flex-wrap: wrap; }
+    .field label { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>KZ Sites</h1>
+
+  <section class="card" id="bo-login">
+    <div class="group-head">
+      <h2>BO login</h2>
+      <span class="muted" id="bo-status">Saved only in this browser.</span>
+    </div>
+    <div class="field">
+      <label for="bo-user">Username</label>
+      <input id="bo-user" autocomplete="off" spellcheck="false">
+      <button data-copy="bo-user">Copy</button>
+    </div>
+    <div class="field">
+      <label for="bo-pass">Password</label>
+      <input id="bo-pass" type="password" autocomplete="off" spellcheck="false">
+      <button data-eye="bo-pass" aria-label="Show password" title="Show password">👁</button>
+      <button data-copy="bo-pass">Copy</button>
+    </div>
+    <div class="row">
+      <span class="muted grow">Never written to code, files or git. Clearing browser data removes it.</span>
+      <button class="danger" id="clear-all">Clear saved logins</button>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search brand, BO group or URL">
+    <select id="market"><option value="">All markets</option></select>
+    <select id="env">
+      <option value="">Prod + staging</option>
+      <option value="prod">Prod</option>
+      <option value="staging">Staging</option>
+    </select>
+    <label class="row muted"><input type="checkbox" id="only-logins"> With login only</label>
+  </div>
+  <p class="muted" id="summary"></p>
+  <div id="groups"></div>
+</main>
+
+<script src="sites.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  // ---------- storage (localStorage only, this browser only) ----------
+  const KEY_BO = 'kzsites.boLogin';
+  const KEY_MP = 'kzsites.mpLogins';
+  const store = {
+    get(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+      catch { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+      catch { return false; }
+    },
+    remove(key) { try { localStorage.removeItem(key); } catch {} },
+  };
+  let mpLogins = store.get(KEY_MP, {});
+
+  // ---------- data ----------
+  function parseCsv(text) {
+    const lines = text.trim().split(/\r?\n/);
+    const head = lines.shift().split(',');
+    return lines.filter(Boolean).map(line => {
+      const cells = line.split(',');
+      return Object.fromEntries(head.map((h, i) => [h, (cells[i] || '').trim()]));
+    });
+  }
+  const sites = parseCsv(window.KZ_SITES_CSV || '');
+  const brandKey = s => s.bo_group + '|' + s.brand;
+
+  // ---------- helpers ----------
+  const el = (tag, props = {}, ...kids) => {
+    const n = Object.assign(document.createElement(tag), props);
+    for (const k of kids) if (k != null) n.append(k);
+    return n;
+  };
+  const safeUrl = u => /^https?:\/\//i.test(u) ? u : null;
+  const link = u => {
+    const href = safeUrl(u);
+    return href ? el('a', { href, textContent: u, target: '_blank', rel: 'noopener noreferrer' }) : null;
+  };
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const ta = el('textarea', { value: text });
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.append(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch {}
+      ta.remove(); return ok;
+    }
+  }
+  function flashCopied(btn, ok) {
+    clearTimeout(btn._t);
+    btn.textContent = ok ? 'Copied' : 'Copy failed';
+    btn.classList.toggle('copied', ok);
+    btn._t = setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  }
+  function copyButton(getValue) {
+    const b = el('button', { textContent: 'Copy', type: 'button' });
+    b.addEventListener('click', async () => {
+      const v = getValue();
+      if (!v) return flashCopied(b, false);
+      flashCopied(b, await copyText(v));
+    });
+    return b;
+  }
+  function setEye(btn, input, show) {
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? '🙈' : '👁';
+    btn.title = show ? 'Hide password' : 'Show password';
+    btn.setAttribute('aria-label', btn.title);
+  }
+
+  // ---------- BO login ----------
+  const boUser = document.getElementById('bo-user');
+  const boPass = document.getElementById('bo-pass');
+  const boStatus = document.getElementById('bo-status');
+  const bo = store.get(KEY_BO, { u: '', p: '' });
+  boUser.value = bo.u || ''; boPass.value = bo.p || '';
+  function saveBo() {
+    const u = boUser.value, p = boPass.value;
+    if (!u && !p) { store.remove(KEY_BO); boStatus.textContent = 'Saved only in this browser.'; return; }
+    boStatus.textContent = store.set(KEY_BO, { u, p }) ? 'Saved in this browser.' : 'Could not save (storage blocked).';
+  }
+  boUser.addEventListener('input', saveBo);
+  boPass.addEventListener('input', saveBo);
+  document.querySelectorAll('#bo-login [data-copy]').forEach(b => {
+    const input = document.getElementById(b.dataset.copy);
+    b.type = 'button';
+    b.addEventListener('click', async () => flashCopied(b, !!input.value && await copyText(input.value)));
+  });
+  document.querySelectorAll('#bo-login [data-eye]').forEach(b => {
+    const input = document.getElementById(b.dataset.eye);
+    b.type = 'button';
+    b.addEventListener('click', () => setEye(b, input, input.type === 'password'));
+  });
+
+  document.getElementById('clear-all').addEventListener('click', () => {
+    if (!confirm('Clear the BO login and every saved MP brand login from this browser?')) return;
+    store.remove(KEY_BO); store.remove(KEY_MP);
+    mpLogins = {};
+    boUser.value = ''; boPass.value = '';
+    setEye(document.querySelector('[data-eye="bo-pass"]'), boPass, false);
+    boStatus.textContent = 'Cleared.';
+    render();
+  });
+
+  // ---------- MP brand login slot ----------
+  function credLine(label, value, secret) {
+    const val = el('span', { className: 'cred-value', textContent: secret ? '••••••••' : value });
+    const line = el('div', { className: 'field' }, el('label', { textContent: label }), val);
+    if (secret) {
+      let shown = false;
+      const eye = el('button', { type: 'button', textContent: '👁', title: 'Show password' });
+      eye.addEventListener('click', () => {
+        shown = !shown;
+        val.textContent = shown ? value : '••••••••';
+        eye.textContent = shown ? '🙈' : '👁';
+        eye.title = shown ? 'Hide password' : 'Show password';
+      });
+      line.append(eye);
+    }
+    line.append(copyButton(() => value));
+    return line;
+  }
+
+  function loginSlot(site) {
+    const key = brandKey(site);
+    const wrap = el('div');
+
+    function showSaved() {
+      const cred = mpLogins[key];
+      wrap.replaceChildren();
+      if (!cred) return;
+      const edit = el('button', { type: 'button', textContent: 'Edit' });
+      const remove = el('button', { type: 'button', textContent: 'Remove', className: 'danger' });
+      edit.addEventListener('click', showForm);
+      remove.addEventListener('click', () => {
+        if (!confirm(`Remove the saved login for ${site.brand}?`)) return;
+        delete mpLogins[key]; store.set(KEY_MP, mpLogins);
+        refreshButton(); showSaved();
+      });
+      wrap.append(el('div', { className: 'login' },
+        credLine('Username', cred.u, false),
+        credLine('Password', cred.p, true),
+        el('div', { className: 'row' }, el('span', { className: 'muted grow', textContent: 'Saved in this browser.' }), edit, remove)));
+    }
+
+    function showForm() {
+      const cred = mpLogins[key] || { u: '', p: '' };
+      const u = el('input', { value: cred.u, autocomplete: 'off', spellcheck: false });
+      const p = el('input', { value: cred.p, type: 'password', autocomplete: 'off', spellcheck: false });
+      const eye = el('button', { type: 'button', textContent: '👁', title: 'Show password' });
+      eye.addEventListener('click', () => setEye(eye, p, p.type === 'password'));
+      const save = el('button', { type: 'button', textContent: 'Save', className: 'primary' });
+      const cancel = el('button', { type: 'button', textContent: 'Cancel' });
+      save.addEventListener('click', () => {
+        if (!u.value && !p.value) { delete mpLogins[key]; }
+        else { mpLogins[key] = { u: u.value, p: p.value }; }
+        if (!store.set(KEY_MP, mpLogins)) alert('Could not save: browser storage is blocked.');
+        refreshButton(); showSaved();
+      });
+      cancel.addEventListener('click', showSaved);
+      wrap.replaceChildren(el('div', { className: 'login' },
+        el('div', { className: 'field' }, el('label', { textContent: 'Username' }), u),
+        el('div', { className: 'field' }, el('label', { textContent: 'Password' }), p, eye),
+        el('div', { className: 'row' }, el('span', { className: 'grow' }), cancel, save)));
+      u.focus();
+    }
+
+    const addBtn = el('button', { type: 'button' });
+    function refreshButton() { addBtn.classList.toggle('hidden', !!mpLogins[key]); addBtn.textContent = 'Add login'; }
+    addBtn.addEventListener('click', showForm);
+    refreshButton(); showSaved();
+    return { addBtn, wrap };
+  }
+
+  // ---------- list ----------
+  const groupsEl = document.getElementById('groups');
+  const searchEl = document.getElementById('search');
+  const marketEl = document.getElementById('market');
+  const envEl = document.getElementById('env');
+  const onlyEl = document.getElementById('only-logins');
+  const summaryEl = document.getElementById('summary');
+
+  [...new Set(sites.map(s => s.market))].forEach(m => marketEl.append(el('option', { value: m, textContent: m })));
+
+  function render() {
+    const q = searchEl.value.trim().toLowerCase();
+    const shown = sites.filter(s =>
+      (!marketEl.value || s.market === marketEl.value) &&
+      (!envEl.value || s.env === envEl.value) &&
+      (!onlyEl.checked || mpLogins[brandKey(s)]) &&
+      (!q || [s.brand, s.bo_group, s.market, s.bo_url, s.mp_url, s.alt_mp_url].join(' ').toLowerCase().includes(q)));
+
+    const groups = new Map();
+    for (const s of shown) {
+      const g = s.env + '|' + s.bo_group;
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(s);
+    }
+
+    groupsEl.replaceChildren();
+    for (const list of groups.values()) {
+      const first = list[0];
+      const card = el('section', { className: 'card' },
+        el('div', { className: 'group-head' },
+          el('h2', {}, first.bo_group + ' ', el('span', { className: 'chip', textContent: first.market }),
+            first.env === 'staging' ? el('span', { className: 'chip', textContent: ' staging' }) : null),
+          el('span', { className: 'muted' }, 'BO: ', link(first.bo_url))));
+      for (const s of list) {
+        const slot = loginSlot(s);
+        const links = el('div', { className: 'links' }, link(s.mp_url));
+        if (s.alt_mp_url && s.alt_mp_url !== s.mp_url) links.append(el('span', { className: 'muted' }, 'alt: ', link(s.alt_mp_url)));
+        card.append(el('div', { className: 'brand' },
+          el('div', { className: 'brand-main' }, el('div', { className: 'brand-name', textContent: s.brand }), links, slot.addBtn),
+          slot.wrap));
+      }
+      groupsEl.append(card);
+    }
+    const saved = Object.keys(mpLogins).length;
+    summaryEl.textContent = `${shown.length} of ${sites.length} brands in ${groups.size} BO groups · ${saved} brand login${saved === 1 ? '' : 's'} saved`;
+  }
+
+  [searchEl, marketEl, envEl, onlyEl].forEach(n => n.addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>
