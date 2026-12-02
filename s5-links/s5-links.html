@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S5 Links</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1a1d23; --muted: #6b7280;
+    --border: #e3e6eb; --accent: #2563eb; --accent-soft: #e8efff;
+    --bo: #7c3aed; --mp: #0891b2; --acc: #d97706; --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115; --panel: #181b21; --text: #e7e9ee; --muted: #9aa1ad;
+      --border: #2a2f38; --accent: #5b8cff; --accent-soft: #1d2740;
+      --bo: #a78bfa; --mp: #22d3ee; --acc: #fbbf24; --danger: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+  header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  h1 { font-size: 20px; margin: 0 auto 0 0; letter-spacing: -0.01em; }
+  h1 span { color: var(--accent); }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  .search { flex: 1 1 260px; max-width: 380px; padding: 9px 12px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--panel); }
+  .search:focus, .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button { cursor: pointer; border: 1px solid var(--border); background: var(--panel);
+    border-radius: 8px; padding: 8px 12px; }
+  button:hover { border-color: var(--accent); }
+  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tab { border-radius: 999px; padding: 6px 14px; }
+  .tab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  section { margin-bottom: 26px; }
+  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+    margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 12px 10px; cursor: pointer; position: relative; transition: border-color .12s, transform .12s; }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .card .name { font-weight: 600; padding-right: 60px; word-break: break-word; }
+  .card .url { color: var(--muted); font-size: 12.5px; font-family: ui-monospace, Menlo, monospace;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+  .card .note { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .creds { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chip { font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px dashed var(--border);
+    font-family: ui-monospace, Menlo, monospace; background: transparent; }
+  .chip:hover { border-style: solid; }
+  .actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; opacity: 0; transition: opacity .12s; }
+  .card:hover .actions, .card:focus-within .actions { opacity: 1; }
+  .actions button { border: none; padding: 4px 6px; font-size: 13px; background: transparent; color: var(--muted); }
+  .actions button:hover { color: var(--accent); }
+  .login { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+    padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
+  .login-label { font-weight: 600; margin-right: 4px; }
+  .login .chip { font-size: 13px; padding: 5px 10px; cursor: pointer; }
+  .card.one { display: flex; align-items: center; gap: 8px; padding: 9px 12px; }
+  .card.one .name { padding-right: 0; flex: none; color: var(--accent); text-decoration: none; }
+  .card.one .name:hover { text-decoration: underline; }
+  .card.one .url { margin: 0; flex: 1; min-width: 0; }
+  .card.one .actions { position: static; flex: none; }
+  .tag { flex: none; font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--border);
+    border-radius: 4px; padding: 0 5px; }
+  .empty { color: var(--muted); padding: 14px; border: 1px dashed var(--border); border-radius: 10px; text-align: center; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 8px; opacity: 0;
+    transition: opacity .15s, transform .15s; pointer-events: none; max-width: calc(100% - 32px);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  dialog { border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--text);
+    padding: 20px; width: min(460px, calc(100% - 32px)); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog h3 { margin: 0 0 14px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--bg); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 30px; text-align: center; }
+  kbd { border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; font-size: 11px; }
+  .menu { display: flex; gap: 6px; }
+  /* Built-in MP brands, grouped under their BO */
+  .sub { font-size: 12px; color: var(--muted); margin: 14px 0 8px; font-weight: 600; }
+  .mp-groups { display: flex; flex-direction: column; gap: 6px; }
+  details.mpg { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
+  details.mpg > summary { list-style: none; cursor: pointer; padding: 9px 12px; display: flex; gap: 8px;
+    align-items: center; flex-wrap: wrap; }
+  details.mpg > summary::-webkit-details-marker { display: none; }
+  details.mpg > summary::before { content: "\25B8"; color: var(--muted); transition: transform .12s; }
+  details.mpg[open] > summary::before { transform: rotate(90deg); }
+  .count { font-size: 12px; color: var(--muted); }
+  .bo-of { margin-left: auto; font-size: 12px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+  .mp-rows { border-top: 1px solid var(--border); padding: 2px 12px 6px 28px; }
+  .mp-item { border-top: 1px solid var(--border); padding: 6px 0; }
+  .mp-item:first-child { border-top: 0; }
+  .mp-row { display: flex; gap: 4px 10px; align-items: center; flex-wrap: wrap; }
+  .mp-row .name { font-weight: 600; width: 140px; flex: none; color: var(--accent); text-decoration: none; }
+  .mp-row .name:hover { text-decoration: underline; }
+  .url-btn { border: none; background: none; padding: 0; font: 12.5px ui-monospace, Menlo, monospace; color: var(--muted); }
+  .url-btn:hover { color: var(--accent); }
+  .url-btn.alt { font-size: 11.5px; }
+  .mp-acts { margin-left: auto; display: flex; gap: 6px; }
+  .mp-acts button { padding: 3px 8px; font-size: 12px; }
+  .mp-form, .login-form { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .mp-form { margin-top: 6px; }
+  .mp-form input, .login-form input { padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); flex: 1 1 140px; min-width: 0; }
+  .mp-form button, .login button { padding: 5px 10px; }
+  .danger-btn { color: var(--danger); }
+  .hint-inline { font-size: 12px; color: var(--muted); }
+  @media (max-width: 600px) {
+    .mp-rows { padding-left: 12px; }
+    .mp-row .name { width: auto; }
+    .bo-of { margin-left: 18px; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span>S5</span> Links</h1>
+    <input id="search" class="search" type="search" placeholder="Search…  ( / )" autocomplete="off">
+    <div class="menu">
+      <button id="exportBtn" title="Download a backup of all links">Export</button>
+      <button id="importBtn" title="Restore links from a backup file">Import</button>
+      <button id="addBtn" class="primary">+ Add</button>
+    </div>
+    <input id="importFile" type="file" accept="application/json" hidden>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+  <main id="list"></main>
+
+  <p class="hint">Click a card to copy its link · <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+click to open it · Logins are saved only in this browser, never in this file · Use Export for backups of your own links.</p>
+</div>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h3 id="dlgTitle">Add link</h3>
+    <div class="field">
+      <label for="f-cat">Category</label>
+      <select id="f-cat"></select>
+    </div>
+    <div class="field">
+      <label for="f-name">Name</label>
+      <input id="f-name" required placeholder="e.g. BO Production">
+    </div>
+    <div class="field">
+      <label for="f-url">URL</label>
+      <input id="f-url" required placeholder="https://…">
+    </div>
+    <div class="row2" id="credFields">
+      <div class="field">
+        <label for="f-user">Username</label>
+        <input id="f-user" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f-pass">Password</label>
+        <input id="f-pass" autocomplete="off">
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-note">Note (optional)</label>
+      <input id="f-note" placeholder="e.g. staging, VN market">
+    </div>
+    <div class="dlg-actions">
+      <button type="button" id="cancelBtn">Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATEGORIES = [
+  { id: 'bo',  label: 'BO sites',         color: 'var(--bo)' },
+  { id: 'mp',  label: 'MP sites',         color: 'var(--mp)' },
+  { id: 'acc', label: 'MP test accounts', color: 'var(--acc)' },
+];
+const KEY = 's5-links-v1';
+
+let items = load();
+let activeTab = 'all';
+
+// Built-in BO sites, each added once. All BO sites share one login: type it once in the
+// box above the BO list. It is saved only in this browser (localStorage), never in this file.
+const BO_SITES = [
+  ['TH', 'THKZG1', 'kzg1bo.com'],
+  ['TH', 'THKZG2', 'kzg2bo.com'],
+  ['TH', 'TH96G1', 'bo789bk.net'],
+  ['TH', 'THWDB1', 'wdb1bo.com'],
+  ['TH', 'THBLG1', 'rm99bo.com'],
+  ['TH', 'TH96G2', 'bo96g2.net'],
+  ['TH', 'THBLG2', 'thblg2bo.com'],
+  ['PH', 'PHKZG1', 'phkz1bo.com'],
+  ['PH', 'PHKZG2', 'phkzg2bo.com'],
+  ['PH', 'PH96G1', 'boc9ph.net'],
+  ['PH', 'PHBLG1', 'blgboph.com'],
+  ['BD', 'BDKZG1', 'bdkz1bo.com'],
+  ['BD', 'BD96G1', '96bdbo.com'],
+  ['PK', 'PKKZG1', 'pkr1kzbo.com'],
+  ['PK', 'PK96G1', '96pkbo.com'],
+  ['IN', 'INKZG1', 'inrkz1bo.com'],
+  ['MX', 'MXKZG1', 'mxnkz1bo.com'],
+  ['MX', 'MX96G1', '96mxbo.com'],
+  ['BR', 'BRKZG1', 'brkz1bo.com'],
+  ['PE', 'PEKZG1', 'penkz1bo.com'],
+  ['CO', 'COKZG1', 'copkz1bo.com'],
+  ['EG', 'EGKZG1', 'egpkz1bo.com'],
+];
+
+// Built-in MP brands, grouped under their BO. Source: Slack canvas "KZ Sites", read 2 Dec 2026.
+// [market, BO group, brand, MP link, alt MP link]
+const MP_SITES = [
+  ["TH", "THKZG1", "DEE99", "https://www.d99v1.com", "https://www.dee99d.com"],
+  ["TH", "THKZG1", "HK39", "http://hk39v1.com", "https://www.hk39.co"],
+  ["TH", "THKZG1", "WOW69", "https://www.wow69v2.com", "https://www.wow69.cc"],
+  ["TH", "THKZG1", "MK69", "https://mk69v1.com", "https://www.mk69.co"],
+  ["TH", "THKZG1", "XO268", "https://www.xo268.win", "https://www.xo268.win"],
+  ["TH", "THKZG1", "CY268", "https://www.cy268v1.co", "https://www.cy268v1.com"],
+  ["TH", "THKZG1", "KK69", "https://www.kk69v1.com", "https://www.kk69v1.com"],
+  ["TH", "THKZG1", "DMKZ1", "https://www.demokzg1.com", ""],
+  ["TH", "THKZG1", "BKK678", "http://bkk678v1.com", "https://www.bkk678v1.com"],
+  ["TH", "THKZG1", "WIN268", "https://www.win268v1.com", "https://www.win268r.com"],
+  ["TH", "THKZG1", "PAPA555", "http://papa555v1.com", "https://www.papa555r.com"],
+  ["TH", "THKZG1", "HI268", "http://hi268v1.com", "https://www.hi268r.com"],
+  ["TH", "THKZG1", "789XYZ", "http://789xyzv1.com", "https://www.789xyzz.com"],
+  ["TH", "THKZG1", "UP555", "http://up555v1.com", "https://www.up555v3.com"],
+  ["TH", "THKZG1", "MY456", "http://my456v1.com", "https://www.my4566.com"],
+  ["TH", "THKZG1", "268MAMA", "http://268mamav1.com", ""],
+  ["TH", "THKZG1", "MBK678", "http://mbk678v1.com", ""],
+  ["TH", "THKZG1", "CK268", "http://ck268v1.com", ""],
+  ["TH", "THKZG1", "YOYO678", "http://yoyo678v1.com", ""],
+  ["TH", "THKZG2", "BIG188", "https://www.big188fb5.com", "https://www.big188.cc"],
+  ["TH", "THKZG2", "KISS39", "https://www.kiss39fb2.com", "https://www.kiss39thai.com"],
+  ["TH", "THKZG2", "POP369", "https://www.pop369th.com", "https://www.pop3699.com"],
+  ["TH", "THKZG2", "GO989", "https://www.goo989.com", "https://www.go989v1.com"],
+  ["TH", "THKZG2", "KBK99", "https://www.kbk99v1.cc", "https://www.kbk99v1.com"],
+  ["TH", "THKZG2", "W268", "https://www.w268v1.com", "https://www.w268v1.com"],
+  ["TH", "THKZG2", "GIG58", "http://gig58v1.com", "https://www.gig58v1.com"],
+  ["TH", "THKZG2", "BEER78", "http://beer78v1.com", "https://www.beer78v1.com"],
+  ["TH", "THKZG2", "EZ333", "https://www.ez333v1.com", "https://www.ez333v1.com"],
+  ["TH", "THKZG2", "789ABC", "http://789abcv1.com", "https://www.789abcs.com"],
+  ["TH", "THKZG2", "MA268", "http://ma268v1.com", "https://www.ma2688.com"],
+  ["TH", "THKZG2", "ME678", "http://me678v1.com", "https://www.me6788.com"],
+  ["TH", "THKZG2", "TOP268", "https://www.top268v1.com", "https://www.top2688.com"],
+  ["TH", "THKZG2", "789CR", "http://789crv1.com", "https://www.7789cr.com"],
+  ["TH", "THKZG2", "BT268", "http://bt268v1.com", ""],
+  ["TH", "THKZG2", "FUN678", "http://fun678v1.com", ""],
+  ["TH", "THKZG2", "NET268", "http://net268v1.com", "http://v2net268.com"],
+  ["TH", "TH96G1", "789BK", "https://www.789bkv1.net", ""],
+  ["TH", "TH96G1", "JAI88", "https://jai88v1.com", "https://www.jai88b.org"],
+  ["TH", "TH96G1", "SUK555", "https://www.suk555v1.com", "https://www.suk555b.org"],
+  ["TH", "TH96G1", "GOGO69", "https://www.gogo69v1.com", "https://www.gogo69b.org"],
+  ["TH", "TH96G1", "DEMO96G1", "http://demo96g1.com", ""],
+  ["TH", "TH96G1", "OK69", "https://www.ok69v1.com", "https://www.ok69b.org"],
+  ["TH", "TH96G1", "YES69", "https://www.yes69v1.com", "https://www.yes69b.org"],
+  ["TH", "TH96G1", "WE67", "http://we67v1.com", "https://www.we67b.org"],
+  ["TH", "TH96G1", "ME39", "https://www.me39v1.net", "https://www.me39b.org"],
+  ["TH", "TH96G1", "TH96", "http://th96v1.com", "https://www.th96b.org"],
+  ["TH", "TH96G1", "BKK67", "http://bkk67v1.com", "https://www.bkk67b.org"],
+  ["TH", "TH96G1", "MC36", "http://mc36v1.com", "https://www.mc36b.org"],
+  ["TH", "TH96G2", "TK69", "http://tk69v1.com", "https://www.tk69b.org"],
+  ["TH", "TH96G2", "MEE55", "http://mee55v1.com", "https://www.mee55b.org"],
+  ["TH", "TH96G2", "WA55", "https://www.wa55v1.com", "https://www.wa55b.org"],
+  ["TH", "TH96G2", "YUM66", "https://www.yum66v1.com", "https://www.yum66b.org"],
+  ["TH", "TH96G2", "BIG96", "http://big96v1.com", "https://www.big96b.org"],
+  ["TH", "TH96G2", "KA555", "http://ka555v1.com", "https://www.ka555b.org"],
+  ["TH", "TH96G2", "DEMO BRAND TH96G2", "http://demo96g2.net", ""],
+  ["TH", "TH96G2", "DK67", "http://dk67v1.com", "https://www.dk67.gg"],
+  ["TH", "TH96G2", "BK678", "http://bk678v1.com", "https://www.bk678.gg"],
+  ["TH", "TH96G2", "HI59", "http://hi59v1.com", "https://www.hi59.org"],
+  ["TH", "TH96G2", "PK96", "http://pk96v1.com", "https://www.pk96.pro"],
+  ["TH", "TH96G2", "JA69", "http://ja69v1.com", ""],
+  ["TH", "TH96G2", "RK39", "http://rk39v1.com", ""],
+  ["TH", "TH96G2", "PY96", "http://py96v1.com", ""],
+  ["TH", "TH96G2", "WR69", "http://wr69v1.com", ""],
+  ["TH", "THWDB1", "TRU99", "http://tru99s1.com", "https://www.tru99.co"],
+  ["TH", "THWDB1", "NOO66", "https://www.noo66v1.com", "https://www.noo66v6.com"],
+  ["TH", "THWDB1", "DEMOWDB1", "http://demowdb1.com", ""],
+  ["TH", "THWDB1", "XOX66", "http://xox66s1.com", "https://www.xox66.co"],
+  ["TH", "THBLG1", "RM99", "https://www.rm99v1.com", "https://www.rm99.io"],
+  ["TH", "THBLG1", "RNG999", "https://www.rng999v1.com", "https://www.rng999.io"],
+  ["TH", "THBLG1", "XC69", "https://www.xc69v1.com", "https://www.xc69.co"],
+  ["TH", "THBLG1", "DEMOBLG1", "http://demoblg1.com", ""],
+  ["TH", "THBLG1", "SOS69", "http://sos69v1.com", "https://www.sos69.io"],
+  ["TH", "THBLG1", "HOT666", "http://hot666v1.com", "https://www.hot666.co"],
+  ["TH", "THBLG1", "77AC", "https://www.77acp1.com", "https://www.77acj1.com"],
+  ["TH", "THBLG1", "MIX77", "https://www.mix77n1.com", "https://www.mix77j1.com"],
+  ["TH", "THBLG1", "99EZ", "http://99ezv1.com", "https://www.99ez.io"],
+  ["TH", "THBLG1", "WK66", "http://wk66v1.com", "https://www.wk66.io"],
+  ["TH", "THBLG1", "JD77", "http://jd77a1.com", "https://www.jd77v1.com"],
+  ["TH", "THBLG1", "DA69", "http://da69v1.com", "https://www.da69gg.com"],
+  ["TH", "THBLG1", "XO69", "http://xo69v1.com", "https://www.xo69z1.com"],
+  ["TH", "THBLG1", "SUK99", "http://suk99v1.com", "https://www.suk99p1.com"],
+  ["TH", "THBLG1", "MIC99", "http://mic99v1.com", "https://www.mic99gg.com"],
+  ["TH", "THBLG1", "YES989", "https://www.yes989th.com", "https://www.yes989ww.com"],
+  ["TH", "THBLG2", "BOOM369", "https://boom369v1.com", ""],
+  ["TH", "THBLG2", "GOT777", "https://www.got777th.com", ""],
+  ["TH", "THBLG2", "KAA88", "http://kaa88dd.com", ""],
+  ["TH", "THBLG2", "MOE99", "http://moe99h1.com", ""],
+  ["TH", "THBLG2", "OMG55", "http://omg55yy.com", ""],
+  ["TH", "THBLG2", "NAM999", "http://nam999th.com", ""],
+  ["TH", "THBLG2", "GUD888", "http://gud888w1.com", ""],
+  ["PH", "PHKZG1", "EZWIN", "https://www.ezwinv1.com", "https://www.ezwinv1.com"],
+  ["PH", "PHKZG1", "POPWIN", "https://www.popwinv1.com", "https://www.popwinv1.com"],
+  ["PH", "PHKZG1", "PHWOW", "https://www.phwowv1.com", "https://www.phwowv1.com"],
+  ["PH", "PHKZG1", "EZVIP", "https://www.ezvipv1.com", "https://www.ezvipv1.com"],
+  ["PH", "PHKZG1", "WTFWIN", "https://www.wtfwinv1.com", "https://www.wtfwinv1.com"],
+  ["PH", "PHKZG1", "EZEZPH", "https://www.ezezphv1.com", "https://www.ezezphv1.com"],
+  ["PH", "PHKZG1", "WINLUCK", "http://winlv1.com", "https://www.winluckr.com"],
+  ["PH", "PHKZG1", "DEMO BRAND PHKZG1", "http://phdemokzg.com", ""],
+  ["PH", "PHKZG1", "TOPWINPH", "http://topwinphv1.com", "https://www.topwinphr.com"],
+  ["PH", "PHKZG1", "RICHYPH", "http://richyphv1.com", "https://www.richyphr.com"],
+  ["PH", "PHKZG1", "LUXWINPH", "http://luxwinphv1.com", "https://www.luxwinphr.com"],
+  ["PH", "PHKZG1", "BIGWINPH", "http://bigwinphv1.com", "https://www.bigwinphr.com"],
+  ["PH", "PHKZG1", "EASYLUX", "http://easyluxv1.com", "https://www.easyluxr.com"],
+  ["PH", "PHKZG1", "ALLWINPH", "http://allwinphv1.com", "https://www.allwinphr.com"],
+  ["PH", "PHKZG1", "WINFASTPH", "http://winfastphv1.com", "https://www.winfastphr.com"],
+  ["PH", "PHKZG1", "YESWINPH", "http://yeswinphv1.com", "https://www.yeswinphr.com"],
+  ["PH", "PHKZG1", "MEGAWINPH", "http://megawinphv1.com", ""],
+  ["PH", "PHKZG2", "PHWINWIN", "http://phwinwinv1.com", "https://www.phwinwinn.com"],
+  ["PH", "PHKZG2", "WOWWINPH", "http://wowwinphv1.com", "https://www.wowwinphv3.com"],
+  ["PH", "PHKZG2", "TOPPH", "http://topphv1.com", "https://www.topphh.com"],
+  ["PH", "PHKZG2", "GEMPH", "http://gemphv1.com", "https://www.gemphh.com"],
+  ["PH", "PHKZG2", "JETPH", "http://jetphv1.com", "https://www.jetphh.com"],
+  ["PH", "PHKZG2", "POPPH", "http://popphv1.com", "https://www.popphh.com"],
+  ["PH", "PHKZG2", "GETPH", "http://getphv1.com", "https://www.getphh.com"],
+  ["PH", "PHKZG2", "WINKPH", "http://winkphv1.com", ""],
+  ["PH", "PHKZG2", "HITPHWIN", "http://hphv1.com", ""],
+  ["PH", "PHKZG2", "GETRICHPH", "http://grphv1.com", ""],
+  ["PH", "PHKZG2", "WOWPLAYPH", "http://wpphv1.com", ""],
+  ["PH", "PHKZG2", "BONANZAPH", "http://bnzav1.com", ""],
+  ["PH", "PHKZG2", "EZPLAYPH", "http://ezplayphv1.com", ""],
+  ["PH", "PHKZG2", "BOSSWINPH", "http://bwphv1.com", ""],
+  ["PH", "PHKZG2", "EZLUXPH", "http://ezluxphv1.com", ""],
+  ["PH", "PHKZG2", "PHFUNFUN", "http://phfunfunv1.com", ""],
+  ["PH", "PH96G1", "WINMAYA", "http://winmayav1.com", "https://www.winmayab.org"],
+  ["PH", "PH96G1", "YESPH", "http://yesphv1.com", "https://www.yesphb.com"],
+  ["PH", "PH96G1", "LUCKPH", "http://luckphv1.com", "https://www.luckphb.com"],
+  ["PH", "PH96G1", "LUCKON", "http://luckonv1.com", "https://www.luckonb.com"],
+  ["PH", "PH96G1", "BAYPH", "http://bayphv1.com", "https://www.bayphb.com"],
+  ["PH", "PH96G1", "ROLLMAYA", "http://rollmaya.com", ""],
+  ["PH", "PH96G1", "ACEMAYA", "http://acemaya.com", ""],
+  ["PH", "PH96G1", "FUNHQ", "http://funhq.net", ""],
+  ["PH", "PH96G1", "WOWHQ", "http://wowhq.net", ""],
+  ["PH", "PHBLG1", "MRJILI", "http://mrjilik1.com", "https://www.mrjili.io"],
+  ["BD", "BDKZG1", "ADDA7", "https://www.addav1.com", "https://www.adda71.com"],
+  ["BD", "BDKZG1", "DEMO BRAND BDKZG1", "http://bddemokzg.com", ""],
+  ["BD", "BDKZG1", "BDPOP", "https://www.bdpopv1.com", "https://www.bdpopv1.com"],
+  ["BD", "BDKZG1", "GOWINBD", "http://gowinbdv1.com", "https://www.gowinbdr.com"],
+  ["BD", "BDKZG1", "BDEASY", "http://bdeasyv1.com", "https://www.bdeasyr.com"],
+  ["BD", "BDKZG1", "SHUVOWIN", "http://shuvowinv1.com", "https://www.shuvowinr.com"],
+  ["BD", "BDKZG1", "RICHBD", "http://richbdv1.com", "https://www.richbdr.com"],
+  ["BD", "BDKZG1", "WINFASTBD", "http://winfastbdv1.com", "https://www.winfastbdd.com"],
+  ["BD", "BDKZG1", "EZCASHBD", "http://ezcashbdv1.com", "https://www.ezcashbdv3.com"],
+  ["BD", "BDKZG1", "GOGOBD", "http://gogobdv1.com", "https://www.gogobdbd.com"],
+  ["BD", "BDKZG1", "BDBIG", "http://bdbigv1.com", "https://www.bdbigg.com"],
+  ["BD", "BDKZG1", "BDRICH", "http://bdrichv1.com", "https://www.bdrichh.com"],
+  ["BD", "BDKZG1", "BESTBD", "http://bestbdv1.com", "https://www.bestbdd.com"],
+  ["BD", "BD96G1", "BDJOSS", "http://bdjossv1.com", "https://www.bdjossbg.net"],
+  ["BD", "BD96G1", "BDJOY", "http://bdjoyv1.com", "https://www.bdjoybg.net"],
+  ["BD", "BD96G1", "GOLDBD", "http://goldbdv1.com", "https://www.goldbdbg.net"],
+  ["BD", "BD96G1", "GOODBD", "http://goodbdv1.com", "https://www.goodbdbg.net"],
+  ["PK", "PKKZG1", "WOWPK", "https://www.wowpkv1.com", "https://www.wowpkv1.com"],
+  ["PK", "PKKZG1", "DEMO BRAND PKKZG1", "http://pkdemokzg.com", ""],
+  ["PK", "PKKZG1", "PKPOP", "https://www.pkpopv4.com", "https://www.pkpopv1.com"],
+  ["PK", "PKKZG1", "GOPKWIN", "http://gopkwinv1.com", "https://www.gopkwinr.com"],
+  ["PK", "PKKZG1", "PKPLUS", "http://pkplusv1.com", "https://www.pkplusr.com"],
+  ["PK", "PKKZG1", "PKEASY", "http://pkeasyv1.com", "https://www.pkeasyy.com"],
+  ["PK", "PKKZG1", "CASHPK", "http://cashpkv1.com", "https://www.cashpkk.com"],
+  ["PK", "PKKZG1", "HOTPK", "http://hotpkv1.com", "https://www.hotpkk.com"],
+  ["PK", "PKKZG1", "HITPK", "http://hitpkv1.com", "https://www.hitpkk.com"],
+  ["PK", "PKKZG1", "GOCASHPK", "http://gocashpkv1.com", "https://www.gocashpkk.com"],
+  ["PK", "PK96G1", "TEZPK", "http://tezpkv1.com", "https://www.tezpkpt.net"],
+  ["PK", "PK96G1", "PROPK", "http://propkv1.com", "https://www.propkpt.net"],
+  ["PK", "PK96G1", "PKJEET", "http://pkjeetv1.com", "https://www.pkjeetv2.com"],
+  ["PK", "PK96G1", "PKNICE", "http://pknicev1.com", "https://www.pknicev2.com"],
+  ["IN", "INKZG1", "WOWID", "http://wowidv1.com", "https://www.wowidv1.com"],
+  ["IN", "INKZG1", "DEMO BRAND INKZG1", "http://inrdemokzg.com", ""],
+  ["MX", "MXKZG1", "MXWOW", "http://mxwowv1.com", "https://www.mxwowv1.com"],
+  ["MX", "MXKZG1", "DEMO BRAND MXKZG1", "http://mxndemokzg.com", ""],
+  ["MX", "MXKZG1", "WOWFUNO", "http://wowfunov1.com", "https://www.wowfunor.com"],
+  ["MX", "MXKZG1", "GANAMX", "http://ganamxv1.com", "https://www.ganamxr.com"],
+  ["MX", "MXKZG1", "WOWGANA", "http://wowganav1.com", "https://www.wowganar.com"],
+  ["MX", "MXKZG1", "GOWINMX", "http://gowinmxv1.com", "https://www.gowinmxr.com"],
+  ["MX", "MXKZG1", "VIVAGANA", "http://vivaganav1.com", "https://www.vivaganar.com"],
+  ["MX", "MXKZG1", "EZGANA", "http://ezganav1.com", "https://www.ezganaa.com"],
+  ["MX", "MXKZG1", "WINORO", "http://winorov1.com", "https://www.winoroo.com"],
+  ["MX", "MXKZG1", "MXPOP", "http://mxpopv1.com", "https://www.mxpopp.com"],
+  ["MX", "MXKZG1", "MXWINWIN", "http://mxwinwinv1.com", "https://www.mxwinwinn.com"],
+  ["MX", "MXKZG1", "BIGMX", "http://bigmxv1.com", "https://www.bigmxx.com"],
+  ["MX", "MX96G1", "OROMX", "http://oromxv1.com", "https://www.oromxjj.net"],
+  ["MX", "MX96G1", "VAROMX", "http://varomxv1.com", "https://www.varomxjj.net"],
+  ["MX", "MX96G1", "VIVEMX", "http://vivemxv1.com", "https://www.vivemxjj.net"],
+  ["BR", "BRKZG1", "WOWBR", "http://wowbrv1.com", "https://www.wowbrv1.com"],
+  ["BR", "BRKZG1", "DEMO BRAND BRKZG1", "http://brldemokzg.com", ""],
+  ["BR", "BRKZG1", "POPBR", "http://popbrv1.com", "https://www.popbrr.com"],
+  ["BR", "BRKZG1", "YESBR", "http://yesbrv1.com", "https://www.yesbrr.com"],
+  ["BR", "BRKZG1", "GETBR", "http://getbrv1.com", "https://www.getbrr.com"],
+  ["BR", "BRKZG1", "BRBIG", "http://brbigv1.com", "https://www.brbigg.com"],
+  ["BR", "BRKZG1", "RICHBR", "http://richbrv1.com", "https://www.richbrr.com"],
+  ["BR", "BRKZG1", "GOBRWIN", "http://gobrwinv1.com", "https://www.gobrwinn.com"],
+  ["PE", "PEKZG1", "WOWLIMA", "http://wowlmv1.com", "https://www.wowlimas.com"],
+  ["PE", "PEKZG1", "DEMO BRAND PEKZG1", "http://pendemokzg.com", ""],
+  ["PE", "PEKZG1", "BIGPE", "http://bigpev1.com", "https://www.bigpev2.com"],
+  ["PE", "PEKZG1", "PEPOP", "http://pepopv1.com", "https://www.pepopv2.com"],
+  ["PE", "PEKZG1", "MAXPE", "http://maxpev1.com", "https://www.maxpee.com"],
+  ["PE", "PEKZG1", "GOGOPE", "http://gogopev1.com", "https://www.gogopev3.com"],
+  ["PE", "PEKZG1", "HITPE", "http://hitpev1.com", "https://www.hitpev3.com"],
+  ["CO", "COKZG1", "WOWBOGOTA", "http://wowbgt1.com", "https://www.wowbogotabgt.com"],
+  ["CO", "COKZG1", "DEMO BRAND COKZG1", "http://copdemokzg.com", ""],
+  ["CO", "COKZG1", "WOWCO", "http://wowcov1.com", "https://www.wowcov3.com"],
+  ["CO", "COKZG1", "YESCO", "http://yescopv1.com", "https://www.yescopp.com"],
+  ["CO", "COKZG1", "POPCOP", "http://popcopv1.com", "https://www.popcopp.com"],
+  ["CO", "COKZG1", "TOPCOP", "http://topcopv1.com", "https://www.topcopp.com"],
+  ["CO", "COKZG1", "CASHCOPP", "http://cashcoppv1.com", "https://www.cashcoppv3.com"],
+  ["EG", "EGKZG1", "WOWCAIRO", "http://wowcrv4.com", "https://www.wowcairos.com"],
+  ["EG", "EGKZG1", "DEMO BRAND EGKZG1", "http://egpdemokzg.com", ""],
+];
+
+// Logins live only in this browser (localStorage). Never write them into this file.
+const BO_LOGIN_KEY = 's5-links-bo-login';
+const MP_LOGIN_KEY = 's5-links-mp-logins';
+function readStore(k, fallback) {
+  try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; }
+}
+function writeStore(k, v) {
+  try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; }
+  catch { toast('Could not save — browser storage is unavailable'); return false; }
+}
+let boLogin = readStore(BO_LOGIN_KEY, null);   // { user, pass }
+let mpLogins = readStore(MP_LOGIN_KEY, {});    // { 'BO GROUP|BRAND': { user, pass } }
+let boLoginEditing = false;
+let mpEditing = null;                          // MP brand whose login form is open
+let focusNext = false;                         // focus the first field of a form that just opened
+const openMpGroups = new Set();                // MP groups you expanded (this visit only)
+
+function addBoSites() {
+  const KEY_DONE = 's5-links-seeded';
+  let done;
+  try {
+    done = new Set(JSON.parse(localStorage.getItem(KEY_DONE)) || []);
+    // The TH sites were added by an earlier version that used a single flag.
+    if (localStorage.getItem('s5-links-seed-th-bo')) ['TH96G1', 'THWDB1', 'THBLG1', 'TH96G2'].forEach(n => done.add(n));
+  } catch { return; }
+  const host = u => u.replace(/^[a-z]+:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '').toLowerCase();
+  // Once: fix BO cards that earlier versions added with a wrong name or domain
+  // (only if they still have the old value, so your own edits are kept).
+  if (!done.has('#fix-bo-2026-12')) {
+    done.add('#fix-bo-2026-12');
+    const fixes = {
+      'bo-thkzg1': ['url', 'https://kzg1o.com', 'https://kzg1bo.com'],
+      'bo-bdkz1': ['name', 'BDKZ1', 'BDKZG1'],
+      'bo-pkkz1': ['name', 'PKKZ1', 'PKKZG1'],
+      'bo-pk96g1': ['url', 'https://www.96pkbo.com', 'https://96pkbo.com'],
+    };
+    items.forEach(i => { const f = fixes[i.id]; if (f && i[f[0]] === f[1]) i[f[0]] = f[2]; });
+  }
+  const have = new Set(items.map(i => host(i.url)));
+  for (const [market, name, domain] of BO_SITES) {
+    if (done.has(name)) continue;
+    done.add(name);
+    if (have.has(host(domain))) continue;
+    items.push({ id: 'bo-' + name.toLowerCase(), cat: 'bo', name, url: 'https://' + domain,
+      note: market });
+  }
+  save();
+  try { localStorage.setItem(KEY_DONE, JSON.stringify([...done])); } catch {}
+}
+let editingId = null;
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(items)); }
+  catch { toast('Could not save — browser storage is unavailable'); }
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const normUrl = u => /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : 'https://' + u;
+
+function renderTabs() {
+  const tabs = [{ id: 'all', label: 'All' }, ...CATEGORIES];
+  $('tabs').innerHTML = tabs.map(t => {
+    const n = (t.id === 'all' ? items.length : items.filter(i => i.cat === t.id).length)
+      + (t.id === 'all' || t.id === 'mp' ? MP_SITES.length : 0);
+    return `<button class="tab ${activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">${t.label} (${n})</button>`;
+  }).join('');
+}
+
+// Cards are grouped by the market in their note, in this order; others go last.
+const MARKET_ORDER = ['TH', 'PH', 'PK', 'BD', 'IN', 'MX', 'BR', 'CO', 'PE', 'EG'];
+function marketRank(i) {
+  const r = MARKET_ORDER.indexOf((i.note || '').trim().toUpperCase());
+  return r < 0 ? MARKET_ORDER.length : r;
+}
+// Within a market, built-in BO sites follow their order in BO_SITES; others go after them.
+function siteRank(i) {
+  const r = BO_SITES.findIndex(s => s[1] === i.name);
+  return r < 0 ? BO_SITES.length : r;
+}
+
+function render() {
+  renderTabs();
+  const q = $('search').value.trim().toLowerCase();
+  const cats = activeTab === 'all' ? CATEGORIES : CATEGORIES.filter(c => c.id === activeTab);
+  $('list').innerHTML = cats.map(c => {
+    const rows = items.filter(i => i.cat === c.id &&
+      (!q || [i.name, i.url, i.note, i.user].some(v => (v || '').toLowerCase().includes(q))))
+      .sort((a, b) => marketRank(a) - marketRank(b) || siteRank(a) - siteRank(b));
+    const builtIn = c.id === 'mp' ? mpGroupsHtml(q) : '';
+    if (q && !rows.length && !builtIn) return '';
+    const grid = rows.length ? `<div class="grid">${rows.map(card).join('')}</div>` : '';
+    const body = c.id === 'mp'
+      ? (grid ? `<h3 class="sub">Your MP links</h3>${grid}<h3 class="sub">KZ MP brands by BO</h3>` : '') + builtIn
+      : grid || `<div class="empty">No ${c.label} yet — <a href="#" data-add="${c.id}">add one</a></div>`;
+    const login = c.id === 'bo' ? boLoginHtml() : '';
+    return `<section><h2><span class="dot" style="background:${c.color}"></span>${c.label}</h2>${login}${body}</section>`;
+  }).join('') || `<div class="empty">Nothing matches “${esc(q)}”</div>`;
+  if (focusNext) $('list').querySelector('[data-autofocus]')?.focus();
+  focusNext = false;
+}
+
+// Shared BO login: a form until saved, then copy buttons.
+function boLoginHtml() {
+  if (boLogin && !boLoginEditing) return `<div class="login">
+      <span class="login-label">Login for all BO sites</span>
+      ${boLogin.user ? `<button class="chip" data-login="user" title="Copy username">👤 ${esc(boLogin.user)}</button>` : ''}
+      ${boLogin.pass ? `<button class="chip" data-login="pass" title="Copy password">🔑 ••••••</button>` : ''}
+      <button data-bo="edit" title="Change the saved login">✎</button>
+    </div>`;
+  return `<div class="login login-form">
+      <span class="login-label">Login for all BO sites</span>
+      <input id="bo-user" placeholder="Username" autocomplete="off" value="${esc(boLogin?.user)}"${focusNext ? ' data-autofocus' : ''}>
+      <input id="bo-pass" type="password" placeholder="Password" autocomplete="off" value="${esc(boLogin?.pass)}">
+      <button data-bo="eye" title="Show password">👁</button>
+      <button data-bo="save" class="primary">Save</button>
+      ${boLogin ? '<button data-bo="cancel">Cancel</button><button data-bo="clear" class="danger-btn">Clear</button>' : ''}
+      <span class="hint-inline">Saved only in this browser, never in this file.</span>
+    </div>`;
+}
+
+// Built-in MP brands: one collapsible row per BO group.
+const shortUrl = u => u.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '');
+const mpKey = s => s[1] + '|' + s[2];
+function mpGroupsHtml(q) {
+  const groups = new Map();
+  for (const s of MP_SITES) {
+    if (q && !s.some(v => v.toLowerCase().includes(q))) continue;
+    if (!groups.has(s[1])) groups.set(s[1], []);
+    groups.get(s[1]).push(s);
+  }
+  const rank = m => { const r = MARKET_ORDER.indexOf(m); return r < 0 ? MARKET_ORDER.length : r; };
+  const html = [...groups].sort((a, b) => rank(a[1][0][0]) - rank(b[1][0][0])).map(([g, list]) => {
+    const bo = BO_SITES.find(b => b[1] === g);
+    const keys = list.filter(s => mpLogins[mpKey(s)]).length;
+    const open = q || openMpGroups.has(g) || list.some(s => mpKey(s) === mpEditing);
+    return `<details class="mpg" data-group="${esc(g)}"${open ? ' open' : ''}>
+      <summary><b>${esc(g)}</b><span class="tag">${esc(list[0][0])}</span>
+        <span class="count">${list.length} MP${keys ? ` · 🔑 ${keys}` : ''}</span>
+        ${bo ? `<span class="bo-of">BO ${esc(bo[2])}</span>` : ''}</summary>
+      <div class="mp-rows">${list.map(mpRowHtml).join('')}</div>
+    </details>`;
+  }).join('');
+  return html && `<div class="mp-groups">${html}</div>`;
+}
+
+function mpRowHtml(s) {
+  const [, , brand, url, alt] = s;
+  const key = mpKey(s), cred = mpLogins[key];
+  const acts = cred
+    ? `${cred.user ? `<button class="chip" data-mp-copy="user" title="Copy username">👤 ${esc(cred.user)}</button>` : ''}
+       ${cred.pass ? `<button class="chip" data-mp-copy="pass" title="Copy password">🔑 ••••••</button>` : ''}
+       <button data-mp-act="edit" title="Edit login">✎</button>`
+    : `<button data-mp-act="edit" title="Add a login for ${esc(brand)}">+ Login</button>`;
+  const form = mpEditing !== key ? '' : `<div class="mp-form">
+      <input data-f="user" placeholder="Username" autocomplete="off" value="${esc(cred?.user)}"${focusNext ? ' data-autofocus' : ''}>
+      <input data-f="pass" type="password" placeholder="Password" autocomplete="off" value="${esc(cred?.pass)}">
+      <button data-mp-act="eye" title="Show password">👁</button>
+      <button data-mp-act="save" class="primary">Save</button>
+      <button data-mp-act="cancel">Cancel</button>
+      ${cred ? '<button data-mp-act="remove" class="danger-btn">Remove</button>' : ''}
+    </div>`;
+  return `<div class="mp-item" data-mp="${esc(key)}">
+    <div class="mp-row">
+      <a class="name" href="${esc(url)}" target="_blank" rel="noopener" title="Open ${esc(url)}">${esc(brand)}</a>
+      <button class="url-btn" data-copy-url="${esc(url)}" title="Copy link">${esc(shortUrl(url))}</button>
+      ${alt && alt !== url ? `<button class="url-btn alt" data-copy-url="${esc(alt)}" title="Copy alt link">alt ${esc(shortUrl(alt))}</button>` : ''}
+      <span class="mp-acts">${acts}</span>
+    </div>${form}</div>`;
+}
+
+function toggleEye(btn, input) {
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁';
+  btn.title = show ? 'Hide password' : 'Show password';
+}
+
+function boLoginAction(act, btn) {
+  if (act === 'eye') return toggleEye(btn, $('bo-pass'));
+  if (act === 'edit') { boLoginEditing = true; focusNext = true; return render(); }
+  if (act === 'cancel') { boLoginEditing = false; return render(); }
+  if (act === 'clear' && !confirm('Remove the saved BO login from this browser?')) return;
+  if (act === 'clear') boLogin = null;
+  if (act === 'save') {
+    const user = $('bo-user').value.trim(), pass = $('bo-pass').value;
+    boLogin = user || pass ? { user, pass } : null;
+  }
+  writeStore(BO_LOGIN_KEY, boLogin);
+  boLoginEditing = false; render();
+  toast(boLogin ? 'BO login saved in this browser' : 'BO login removed');
+}
+
+function mpAction(itemEl, target) {
+  if (target.closest('a')) return;                 // brand name opens the MP site
+  const key = itemEl.dataset.mp;
+  const cp = target.closest('[data-mp-copy]')?.dataset.mpCopy;
+  if (cp) return copy(mpLogins[key][cp], cp === 'user' ? 'username' : 'password');
+  const btn = target.closest('[data-mp-act]');
+  if (!btn) return;
+  const act = btn.dataset.mpAct;
+  if (act === 'eye') return toggleEye(btn, itemEl.querySelector('[data-f="pass"]'));
+  if (act === 'edit') { mpEditing = mpEditing === key ? null : key; focusNext = true; return render(); }
+  if (act === 'cancel') { mpEditing = null; return render(); }
+  if (act === 'remove' && !confirm('Remove this saved login?')) return;
+  if (act === 'remove') delete mpLogins[key];
+  if (act === 'save') {
+    const user = itemEl.querySelector('[data-f="user"]').value.trim();
+    const pass = itemEl.querySelector('[data-f="pass"]').value;
+    if (user || pass) mpLogins[key] = { user, pass }; else delete mpLogins[key];
+  }
+  writeStore(MP_LOGIN_KEY, mpLogins);
+  mpEditing = null; render();
+  toast(mpLogins[key] ? 'Login saved in this browser' : 'Login removed');
+}
+
+function card(i) {
+  if (i.cat === 'bo') return `<div class="card one" data-id="${i.id}" tabindex="0" title="Click to copy link">
+    <a class="name" href="${esc(i.url)}" target="_blank" rel="noopener" title="Open in new tab">${esc(i.name)}</a>
+    ${i.note ? `<span class="tag">${esc(i.note)}</span>` : ''}
+    <span class="url">${esc(i.url.replace(/^https?:\/\//, ''))}</span>
+    <div class="actions">
+      <button data-act="edit" title="Edit">✎</button>
+      <button data-act="del" title="Delete">🗑</button>
+    </div>
+  </div>`;
+  const creds = (i.user || i.pass) ? `<div class="creds">
+      ${i.user ? `<button class="chip" data-copy="user" title="Copy username">👤 ${esc(i.user)}</button>` : ''}
+      ${i.pass ? `<button class="chip" data-copy="pass" title="Copy password">🔑 ••••••</button>` : ''}
+    </div>` : '';
+  return `<div class="card" data-id="${i.id}" tabindex="0" title="Click to copy link">
+    <div class="actions">
+      <button data-act="open" title="Open in new tab">↗</button>
+      <button data-act="edit" title="Edit">✎</button>
+      <button data-act="del" title="Delete">🗑</button>
+    </div>
+    <div class="name">${esc(i.name)}</div>
+    <div class="url">${esc(i.url)}</div>
+    ${i.note ? `<div class="note">${esc(i.note)}</div>` : ''}
+    ${creds}
+  </div>`;
+}
+
+async function copy(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  }
+  toast(`Copied ${label}`);
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+function openDialog(item, cat) {
+  editingId = item?.id || null;
+  $('dlgTitle').textContent = item ? 'Edit link' : 'Add link';
+  $('f-cat').innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+  $('f-cat').value = item?.cat || cat || (activeTab !== 'all' ? activeTab : 'bo');
+  $('f-name').value = item?.name || '';
+  $('f-url').value = item?.url || '';
+  $('f-user').value = item?.user || '';
+  $('f-pass').value = item?.pass || '';
+  $('f-note').value = item?.note || '';
+  toggleCreds();
+  $('dlg').showModal();
+  $('f-name').focus();
+}
+
+// BO sites use the shared login box, so their own login fields are hidden (unless one is already set).
+function toggleCreds() {
+  const hide = $('f-cat').value === 'bo' && !$('f-user').value && !$('f-pass').value;
+  $('credFields').style.display = hide ? 'none' : '';
+}
+$('f-cat').addEventListener('change', toggleCreds);
+
+$('form').addEventListener('submit', () => {
+  const data = {
+    cat: $('f-cat').value,
+    name: $('f-name').value.trim(),
+    url: normUrl($('f-url').value.trim()),
+    user: $('f-user').value.trim(),
+    pass: $('f-pass').value,
+    note: $('f-note').value.trim(),
+  };
+  if (editingId) Object.assign(items.find(i => i.id === editingId), data);
+  else items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...data });
+  save(); render();
+  toast(editingId ? 'Saved' : 'Added');
+});
+$('cancelBtn').onclick = () => $('dlg').close();
+$('addBtn').onclick = () => openDialog();
+
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]');
+  if (b) { activeTab = b.dataset.tab; render(); }
+});
+
+$('list').addEventListener('click', e => {
+  const add = e.target.closest('[data-add]');
+  if (add) { e.preventDefault(); return openDialog(null, add.dataset.add); }
+  const lg = e.target.closest('[data-login]')?.dataset.login;
+  if (lg) return copy(boLogin?.[lg] || '', lg === 'user' ? 'username' : 'password');
+  const boBtn = e.target.closest('[data-bo]');
+  if (boBtn) return boLoginAction(boBtn.dataset.bo, boBtn);
+  const cu = e.target.closest('[data-copy-url]');
+  if (cu) return copy(cu.dataset.copyUrl, cu.dataset.copyUrl);
+  const mpItem = e.target.closest('[data-mp]');
+  if (mpItem) return mpAction(mpItem, e.target);
+  const el = e.target.closest('.card');
+  if (!el || e.target.closest('a.name')) return;
+  const item = items.find(i => i.id === el.dataset.id);
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  const cp = e.target.closest('[data-copy]')?.dataset.copy;
+  if (act === 'open' || (!act && !cp && (e.metaKey || e.ctrlKey))) {
+    window.open(item.url, '_blank', 'noopener');
+  } else if (act === 'edit') {
+    openDialog(item);
+  } else if (act === 'del') {
+    if (confirm(`Delete "${item.name}"?`)) { items = items.filter(i => i !== item); save(); render(); }
+  } else if (cp === 'user') {
+    copy(item.user, 'username');
+  } else if (cp === 'pass') {
+    copy(item.pass, 'password');
+  } else {
+    copy(item.url, item.url);
+  }
+});
+$('list').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.classList.contains('card')) return e.target.click();
+  if (e.target.matches('#bo-user, #bo-pass')) return boLoginAction('save');
+  const mpItem = e.target.closest('.mp-form') && e.target.closest('[data-mp]');
+  if (mpItem) mpAction(mpItem, mpItem.querySelector('[data-mp-act="save"]'));
+});
+// Remember which MP groups you opened (not while searching, which opens matches).
+$('list').addEventListener('toggle', e => {
+  const g = e.target.dataset?.group;
+  if (!g || $('search').value.trim()) return;
+  if (e.target.open) openMpGroups.add(g); else openMpGroups.delete(g);
+}, true);
+
+$('search').addEventListener('input', render);
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
+    e.preventDefault(); $('search').focus();
+  } else if (e.key === 'Escape' && document.activeElement === $('search')) {
+    $('search').value = ''; render(); $('search').blur();
+  }
+});
+
+$('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `s5-links-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data)) throw 0;
+    const ids = new Set(items.map(i => i.id));
+    const added = data.filter(d => d && d.url && d.name && !ids.has(d.id));
+    items.push(...added); save(); render();
+    toast(`Imported ${added.length} link(s)`);
+  } catch { toast('That file is not a valid S5 Links backup'); }
+  e.target.value = '';
+};
+
+addBoSites();
+render();
+</script>
+</body>
+</html>
