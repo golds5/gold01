@@ -8,13 +8,13 @@
   :root {
     --bg: #f6f7f9; --panel: #ffffff; --text: #1a1d23; --muted: #6b7280;
     --border: #e3e6eb; --accent: #2563eb; --accent-soft: #e8efff;
-    --bo: #7c3aed; --mp: #0891b2; --acc: #d97706; --danger: #dc2626;
+    --bo: #7c3aed; --mp: #0891b2; --danger: #dc2626;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #0f1115; --panel: #181b21; --text: #e7e9ee; --muted: #9aa1ad;
       --border: #2a2f38; --accent: #5b8cff; --accent-soft: #1d2740;
-      --bo: #a78bfa; --mp: #22d3ee; --acc: #fbbf24; --danger: #f87171;
+      --bo: #a78bfa; --mp: #22d3ee; --danger: #f87171;
     }
   }
   * { box-sizing: border-box; }
@@ -182,7 +182,6 @@
 const CATEGORIES = [
   { id: 'bo',  label: 'BO sites',         color: 'var(--bo)' },
   { id: 'mp',  label: 'MP sites',         color: 'var(--mp)' },
-  { id: 'acc', label: 'MP test accounts', color: 'var(--acc)' },
 ];
 const KEY = 's5-links-v1';
 
@@ -805,12 +804,15 @@ $('importFile').onchange = async e => {
     if (!Array.isArray(data)) throw 0;
     const ids = new Set(items.map(i => i.id));
     const added = data.filter(d => d && d.url && d.name && !ids.has(d.id));
+    added.forEach(d => { if (d.cat === 'acc') d.cat = 'mp'; });   // old 'MP test accounts' section
     items.push(...added); save(); render();
     toast(`Imported ${added.length} link(s)`);
   } catch { toast('That file is not a valid S5 Links backup'); }
   e.target.value = '';
 };
 
+// The 'MP test accounts' section was removed: move any saved cards to MP sites.
+if (items.some(i => i.cat === 'acc')) { items.forEach(i => { if (i.cat === 'acc') i.cat = 'mp'; }); save(); }
 addBoSites();
 render();
 </script>
